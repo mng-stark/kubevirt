@@ -714,7 +714,14 @@
           "image": "imageValue",
           "imagePullSecret": "imagePullSecretValue",
           "path": "pathValue",
-          "imagePullPolicy": "imagePullPolicyValue"
+          "imagePullPolicy": "imagePullPolicyValue",
+          "copyOnWrite": {
+            "persistentVolumeClaim": {
+              "claimName": "claimNameValue",
+              "readOnly": true,
+              "hotpluggable": true
+            }
+          }
         },
         "ephemeral": {
           "persistentVolumeClaim": {

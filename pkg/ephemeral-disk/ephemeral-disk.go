@@ -20,6 +20,7 @@
 package ephemeraldisk
 
 import (
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"os"
@@ -27,6 +28,7 @@ import (
 	"path/filepath"
 
 	v1 "kubevirt.io/api/core/v1"
+	"kubevirt.io/client-go/log"
 
 	diskutils "kubevirt.io/kubevirt/pkg/ephemeral-disk-utils"
 	"kubevirt.io/kubevirt/pkg/util"
@@ -40,7 +42,8 @@ const (
 )
 
 type EphemeralDiskCreatorInterface interface {
-	CreateBackedImageForVolume(volume v1.Volume, backingFile string, backingFormat string) error
+	CreateBackedImageForVolumeWithMD5(volume v1.Volume, backingFile string, backingFormat string, imagePath string, md5Path string) error
+	CreateBackedImageForVolume(volume v1.Volume, backingFile string, backingFormat string, imagePath string) error
 	CreateEphemeralImages(vmi *v1.VirtualMachineInstance, domain *api.Domain) error
 	GetFilePath(volumeName string) string
 	Init() error
@@ -93,13 +96,54 @@ func (c *ephemeralDiskCreator) GetFilePath(volumeName string) string {
 	return filepath.Join(volumeMountDir, "disk.qcow2")
 }
 
-func (c *ephemeralDiskCreator) CreateBackedImageForVolume(volume v1.Volume, backingFile string, backingFormat string) error {
+func (c *ephemeralDiskCreator) CreateBackedImageForVolumeWithMD5(volume v1.Volume, backingFile string, backingFormat string, imagePath string, md5Path string) error {
+	err := c.CreateBackedImageForVolume(volume, backingFile, backingFormat, imagePath)
+	if err != nil {
+		return err
+	}
+
+	curMd5, err := diskutils.Md5CheckSum(backingFile)
+	if err != nil {
+		return err
+	}
+
+	curMd5Str := hex.EncodeToString(curMd5)
+
+	_, err = os.Stat(md5Path)
+	if err == nil {
+		// compare hashes if the previous hash exists
+		prevMd5, err := os.ReadFile(md5Path)
+		if err != nil {
+			return err
+		}
+		prevMd5Str := string(prevMd5)
+
+		if curMd5Str != prevMd5Str {
+			return fmt.Errorf("md5 hash for CopyOnWrite volume %s does not match. The Backing volume does not match.", volume.Name)
+		}
+
+	} else if errors.Is(err, os.ErrNotExist) {
+		// write new md5
+		err := os.WriteFile(md5Path, []byte(curMd5Str), 0644)
+		if err != nil {
+			return err
+		}
+
+	} else {
+		// there was an err calling stat
+		return err
+	}
+
+	return nil
+}
+
+func (c *ephemeralDiskCreator) CreateBackedImageForVolume(volume v1.Volume, backingFile string, backingFormat string, imagePath string) error {
 	err := c.createVolumeDirectory(volume.Name)
 	if err != nil {
 		return err
 	}
 
-	imagePath := c.GetFilePath(volume.Name)
+	log.Log.Infof("DEBUG - qcow being created at %s with backing %s for volume %s", imagePath, backingFile, volume.Name)
 
 	if _, err := os.Stat(imagePath); err == nil {
 		return nil
@@ -131,7 +175,8 @@ func (c *ephemeralDiskCreator) CreateEphemeralImages(vmi *v1.VirtualMachineInsta
 	isBlockVolumes := diskutils.GetEphemeralBackingSourceBlockDevices(domain)
 	for _, volume := range vmi.Spec.Volumes {
 		if volume.VolumeSource.Ephemeral != nil {
-			if err := c.CreateBackedImageForVolume(volume, c.getBackingFilePath(volume.Name, isBlockVolumes[volume.Name]), ephemeralDiskFormat); err != nil {
+			imagePath := c.GetFilePath(volume.Name)
+			if err := c.CreateBackedImageForVolume(volume, c.getBackingFilePath(volume.Name, isBlockVolumes[volume.Name]), ephemeralDiskFormat, imagePath); err != nil {
 				return err
 			}
 		}

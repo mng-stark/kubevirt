@@ -542,6 +542,11 @@ spec:
       optional: true
       volumeLabel: volumeLabelValue
     containerDisk:
+      copyOnWrite:
+        persistentVolumeClaim:
+          claimName: claimNameValue
+          hotpluggable: true
+          readOnly: true
       image: imageValue
       imagePullPolicy: imagePullPolicyValue
       imagePullSecret: imagePullSecretValue

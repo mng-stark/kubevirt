@@ -1028,6 +1028,10 @@ func (l *LibvirtDomainManager) generateConverterContext(vmi *v1.VirtualMachineIn
 				return nil, fmt.Errorf("invalid image in containerDisk %v: %v", volume.Name, err)
 			}
 			l.disksInfo[volume.Name] = info
+			if volume.VolumeSource.ContainerDisk.CopyOnWrite != nil &&
+				volume.VolumeSource.ContainerDisk.CopyOnWrite.PersistentVolumeClaim != nil {
+				isBlockPVCMap[volume.Name] = false
+			}
 		}
 	}
 

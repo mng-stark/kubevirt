@@ -7818,6 +7818,35 @@ var CRDsValidation map[string]string = map[string]string{
                           ContainerDisk references a docker image, embedding a qcow or raw disk.
                           More info: https://kubevirt.gitbooks.io/user-guide/registry-disk.html
                         properties:
+                          copyOnWrite:
+                            description: |-
+                              CopyOnWrite is a volume source that allows creating a copy on write delta file
+                              for a containerDisk source
+                            properties:
+                              persistentVolumeClaim:
+                                description: |-
+                                  PersistentVolumeClaimVolumeSource represents a reference to a PersistentVolumeClaim in the same namespace.
+                                  Directly attached to the vmi via qemu.
+                                  More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims
+                                properties:
+                                  claimName:
+                                    description: |-
+                                      claimName is the name of a PersistentVolumeClaim in the same namespace as the pod using this volume.
+                                      More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims
+                                    type: string
+                                  hotpluggable:
+                                    description: Hotpluggable indicates whether the
+                                      volume can be hotplugged and hotunplugged.
+                                    type: boolean
+                                  readOnly:
+                                    description: |-
+                                      readOnly Will force the ReadOnly setting in VolumeMounts.
+                                      Default false.
+                                    type: boolean
+                                required:
+                                - claimName
+                                type: object
+                            type: object
                           image:
                             description: Image is the name of the image with the embedded
                               disk.
@@ -13254,6 +13283,35 @@ var CRDsValidation map[string]string = map[string]string{
                   ContainerDisk references a docker image, embedding a qcow or raw disk.
                   More info: https://kubevirt.gitbooks.io/user-guide/registry-disk.html
                 properties:
+                  copyOnWrite:
+                    description: |-
+                      CopyOnWrite is a volume source that allows creating a copy on write delta file
+                      for a containerDisk source
+                    properties:
+                      persistentVolumeClaim:
+                        description: |-
+                          PersistentVolumeClaimVolumeSource represents a reference to a PersistentVolumeClaim in the same namespace.
+                          Directly attached to the vmi via qemu.
+                          More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims
+                        properties:
+                          claimName:
+                            description: |-
+                              claimName is the name of a PersistentVolumeClaim in the same namespace as the pod using this volume.
+                              More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims
+                            type: string
+                          hotpluggable:
+                            description: Hotpluggable indicates whether the volume
+                              can be hotplugged and hotunplugged.
+                            type: boolean
+                          readOnly:
+                            description: |-
+                              readOnly Will force the ReadOnly setting in VolumeMounts.
+                              Default false.
+                            type: boolean
+                        required:
+                        - claimName
+                        type: object
+                    type: object
                   image:
                     description: Image is the name of the image with the embedded
                       disk.
@@ -19454,6 +19512,35 @@ var CRDsValidation map[string]string = map[string]string{
                           ContainerDisk references a docker image, embedding a qcow or raw disk.
                           More info: https://kubevirt.gitbooks.io/user-guide/registry-disk.html
                         properties:
+                          copyOnWrite:
+                            description: |-
+                              CopyOnWrite is a volume source that allows creating a copy on write delta file
+                              for a containerDisk source
+                            properties:
+                              persistentVolumeClaim:
+                                description: |-
+                                  PersistentVolumeClaimVolumeSource represents a reference to a PersistentVolumeClaim in the same namespace.
+                                  Directly attached to the vmi via qemu.
+                                  More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims
+                                properties:
+                                  claimName:
+                                    description: |-
+                                      claimName is the name of a PersistentVolumeClaim in the same namespace as the pod using this volume.
+                                      More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims
+                                    type: string
+                                  hotpluggable:
+                                    description: Hotpluggable indicates whether the
+                                      volume can be hotplugged and hotunplugged.
+                                    type: boolean
+                                  readOnly:
+                                    description: |-
+                                      readOnly Will force the ReadOnly setting in VolumeMounts.
+                                      Default false.
+                                    type: boolean
+                                required:
+                                - claimName
+                                type: object
+                            type: object
                           image:
                             description: Image is the name of the image with the embedded
                               disk.
@@ -24144,6 +24231,35 @@ var CRDsValidation map[string]string = map[string]string{
                                   ContainerDisk references a docker image, embedding a qcow or raw disk.
                                   More info: https://kubevirt.gitbooks.io/user-guide/registry-disk.html
                                 properties:
+                                  copyOnWrite:
+                                    description: |-
+                                      CopyOnWrite is a volume source that allows creating a copy on write delta file
+                                      for a containerDisk source
+                                    properties:
+                                      persistentVolumeClaim:
+                                        description: |-
+                                          PersistentVolumeClaimVolumeSource represents a reference to a PersistentVolumeClaim in the same namespace.
+                                          Directly attached to the vmi via qemu.
+                                          More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims
+                                        properties:
+                                          claimName:
+                                            description: |-
+                                              claimName is the name of a PersistentVolumeClaim in the same namespace as the pod using this volume.
+                                              More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims
+                                            type: string
+                                          hotpluggable:
+                                            description: Hotpluggable indicates whether
+                                              the volume can be hotplugged and hotunplugged.
+                                            type: boolean
+                                          readOnly:
+                                            description: |-
+                                              readOnly Will force the ReadOnly setting in VolumeMounts.
+                                              Default false.
+                                            type: boolean
+                                        required:
+                                        - claimName
+                                        type: object
+                                    type: object
                                   image:
                                     description: Image is the name of the image with
                                       the embedded disk.
@@ -29512,6 +29628,36 @@ var CRDsValidation map[string]string = map[string]string{
                                       ContainerDisk references a docker image, embedding a qcow or raw disk.
                                       More info: https://kubevirt.gitbooks.io/user-guide/registry-disk.html
                                     properties:
+                                      copyOnWrite:
+                                        description: |-
+                                          CopyOnWrite is a volume source that allows creating a copy on write delta file
+                                          for a containerDisk source
+                                        properties:
+                                          persistentVolumeClaim:
+                                            description: |-
+                                              PersistentVolumeClaimVolumeSource represents a reference to a PersistentVolumeClaim in the same namespace.
+                                              Directly attached to the vmi via qemu.
+                                              More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims
+                                            properties:
+                                              claimName:
+                                                description: |-
+                                                  claimName is the name of a PersistentVolumeClaim in the same namespace as the pod using this volume.
+                                                  More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims
+                                                type: string
+                                              hotpluggable:
+                                                description: Hotpluggable indicates
+                                                  whether the volume can be hotplugged
+                                                  and hotunplugged.
+                                                type: boolean
+                                              readOnly:
+                                                description: |-
+                                                  readOnly Will force the ReadOnly setting in VolumeMounts.
+                                                  Default false.
+                                                type: boolean
+                                            required:
+                                            - claimName
+                                            type: object
+                                        type: object
                                       image:
                                         description: Image is the name of the image
                                           with the embedded disk.

@@ -31,6 +31,7 @@ import (
 	kubev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 
+	hostdisk "kubevirt.io/kubevirt/pkg/host-disk"
 	"kubevirt.io/kubevirt/pkg/os/disk"
 	"kubevirt.io/kubevirt/pkg/safepath"
 
@@ -358,21 +359,31 @@ func CreateEphemeralImages(
 	// for each disk that requires it.
 
 	for i, volume := range vmi.Spec.Volumes {
-		if volume.VolumeSource.ContainerDisk != nil {
-			info, _ := disksInfo[volume.Name]
-			if info == nil {
-				return fmt.Errorf("no disk info provided for volume %s", volume.Name)
-			}
-			backingFile := GetDiskTargetPathFromLauncherView(i)
-			exists, err := diskutils.FileExists(backingFile)
-			if err != nil {
-				return err
-			} else if !exists {
-				return fmt.Errorf("no supported file disk found for volume found in: %s", backingFile)
-			}
-			if err := diskCreator.CreateBackedImageForVolume(volume, backingFile, info.Format); err != nil {
-				return err
-			}
+		if volume.VolumeSource.ContainerDisk == nil {
+			continue
+		}
+
+		imagePath := diskCreator.GetFilePath(volume.Name)
+
+		if volume.ContainerDisk.CopyOnWrite != nil && volume.ContainerDisk.CopyOnWrite.PersistentVolumeClaim != nil {
+			imagePath = filepath.Join(hostdisk.GetMountedHostDiskDir(volume.Name), "disk.qcow2")
+		}
+
+		md5Path := imagePath + ".backing.file.md5"
+
+		info, _ := disksInfo[volume.Name]
+		if info == nil {
+			return fmt.Errorf("no disk info provided for volume %s", volume.Name)
+		}
+		backingFile := GetDiskTargetPathFromLauncherView(i)
+		exists, err := diskutils.FileExists(backingFile)
+		if err != nil {
+			return err
+		} else if !exists {
+			return fmt.Errorf("no supported file disk found for volume found in: %s", backingFile)
+		}
+		if err := diskCreator.CreateBackedImageForVolumeWithMD5(volume, backingFile, info.Format, imagePath, md5Path); err != nil {
+			return err
 		}
 	}
 

@@ -141,8 +141,18 @@ func withVMIVolumes(pvcStore cache.Store, vmiSpecVolumes []v1.Volume, vmiVolumeS
 				continue
 			}
 
-			if volume.PersistentVolumeClaim != nil {
-				if err := renderer.handlePVCVolume(volume, pvcStore); err != nil {
+			var pvc *v1.PersistentVolumeClaimVolumeSource
+
+			if volume.ContainerDisk != nil &&
+				volume.ContainerDisk.CopyOnWrite != nil &&
+				volume.ContainerDisk.CopyOnWrite.PersistentVolumeClaim != nil {
+				pvc = volume.ContainerDisk.CopyOnWrite.PersistentVolumeClaim
+			} else if volume.PersistentVolumeClaim != nil {
+				pvc = volume.PersistentVolumeClaim
+			}
+
+			if pvc != nil {
+				if err := renderer.handlePVCVolume(pvc, volume, pvcStore); err != nil {
 					return err
 				}
 			}
@@ -591,8 +601,8 @@ func (vr *VolumeRenderer) addPVCToLaunchManifest(pvcStore cache.Store, volume v1
 	return nil
 }
 
-func (vr *VolumeRenderer) handlePVCVolume(volume v1.Volume, pvcStore cache.Store) error {
-	claimName := volume.PersistentVolumeClaim.ClaimName
+func (vr *VolumeRenderer) handlePVCVolume(pvc *v1.PersistentVolumeClaimVolumeSource, volume v1.Volume, pvcStore cache.Store) error {
+	claimName := pvc.ClaimName
 	if err := vr.addPVCToLaunchManifest(pvcStore, volume, claimName); err != nil {
 		return err
 	}
@@ -600,8 +610,8 @@ func (vr *VolumeRenderer) handlePVCVolume(volume v1.Volume, pvcStore cache.Store
 		Name: volume.Name,
 		VolumeSource: k8sv1.VolumeSource{
 			PersistentVolumeClaim: &k8sv1.PersistentVolumeClaimVolumeSource{
-				ClaimName: volume.PersistentVolumeClaim.ClaimName,
-				ReadOnly:  volume.PersistentVolumeClaim.ReadOnly,
+				ClaimName: pvc.ClaimName,
+				ReadOnly:  pvc.ReadOnly,
 			},
 		},
 	})

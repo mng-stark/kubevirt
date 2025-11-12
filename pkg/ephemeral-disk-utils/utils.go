@@ -22,14 +22,19 @@ package ephemeraldiskutils
 //go:generate mockgen -source $GOFILE -package=$GOPACKAGE -destination=generated_mock_$GOFILE
 
 import (
+	// #nosec md5 here is used only as hash to compare files and not for cryptographic
+	"crypto/md5"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/user"
+	"path/filepath"
 	"strconv"
 	"syscall"
 
 	"kubevirt.io/kubevirt/pkg/safepath"
+	"kubevirt.io/kubevirt/pkg/util"
 	"kubevirt.io/kubevirt/pkg/virt-launcher/virtwrap/api"
 )
 
@@ -131,6 +136,26 @@ func FileExists(path string) (bool, error) {
 		err = nil
 	}
 	return exists, err
+}
+func Md5CheckSum(filePath string) ([]byte, error) {
+
+	file, err := os.Open(filepath.Clean(filePath))
+	if err != nil {
+		return nil, err
+	}
+	defer util.CloseIOAndCheckErr(file, nil)
+
+	// #nosec CWE: 326 - Use of weak cryptographic primitive (http://cwe.mitre.org/data/definitions/326.html)
+	// reason: sha1 is not used for encryption but for creating a hash value
+	hash := md5.New()
+	_, err = io.Copy(hash, file)
+
+	if err != nil {
+		return nil, err
+	}
+
+	result := hash.Sum(nil)
+	return result, nil
 }
 
 type OwnershipManagerInterface interface {

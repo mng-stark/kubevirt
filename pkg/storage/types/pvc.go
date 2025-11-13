@@ -116,6 +116,8 @@ func PVCNameFromVirtVolume(volume *virtv1.Volume) string {
 		return volume.PersistentVolumeClaim.ClaimName
 	} else if volume.MemoryDump != nil {
 		return volume.MemoryDump.ClaimName
+	} else if volume.ContainerDisk != nil && volume.ContainerDisk.CopyOnWrite.PersistentVolumeClaim != nil {
+		return volume.ContainerDisk.CopyOnWrite.PersistentVolumeClaim.ClaimName
 	}
 
 	return ""

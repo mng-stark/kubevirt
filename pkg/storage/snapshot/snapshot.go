@@ -949,7 +949,8 @@ func (ctrl *VMSnapshotController) getVolumeSnapshotStatus(vm *kubevirtv1.Virtual
 func (ctrl *VMSnapshotController) isVolumeSnapshottable(volume *kubevirtv1.Volume) bool {
 	return volume.VolumeSource.PersistentVolumeClaim != nil ||
 		volume.VolumeSource.DataVolume != nil ||
-		volume.VolumeSource.MemoryDump != nil
+		volume.VolumeSource.MemoryDump != nil ||
+		(volume.VolumeSource.ContainerDisk != nil && volume.VolumeSource.ContainerDisk.CopyOnWrite.PersistentVolumeClaim != nil)
 }
 
 func (ctrl *VMSnapshotController) getStorageClassNameForPVC(pvcKey string) (string, error) {
@@ -991,6 +992,15 @@ func (ctrl *VMSnapshotController) getVolumeStorageClass(namespace string, volume
 
 	if volume.VolumeSource.DataVolume != nil {
 		storageClassName, err := ctrl.getStorageClassNameForDV(namespace, volume.VolumeSource.DataVolume.Name)
+		if err != nil {
+			return "", err
+		}
+		return storageClassName, nil
+	}
+
+	if volume.VolumeSource.ContainerDisk != nil && volume.VolumeSource.ContainerDisk.CopyOnWrite.PersistentVolumeClaim != nil {
+		pvcKey := cacheKeyFunc(namespace, volume.VolumeSource.ContainerDisk.CopyOnWrite.PersistentVolumeClaim.ClaimName)
+		storageClassName, err := ctrl.getStorageClassNameForPVC(pvcKey)
 		if err != nil {
 			return "", err
 		}

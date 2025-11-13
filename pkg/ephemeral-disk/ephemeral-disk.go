@@ -143,13 +143,13 @@ func (c *ephemeralDiskCreator) CreateBackedImageForVolume(volume v1.Volume, back
 		return err
 	}
 
-	log.Log.Infof("DEBUG - qcow being created at %s with backing %s for volume %s", imagePath, backingFile, volume.Name)
-
 	if _, err := os.Stat(imagePath); err == nil {
 		return nil
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
+
+	log.Log.Infof("DEBUG - qcow being created at %s with backing %s for volume %s", imagePath, backingFile, volume.Name)
 
 	output, err := c.discCreateFunc(backingFile, backingFormat, imagePath)
 

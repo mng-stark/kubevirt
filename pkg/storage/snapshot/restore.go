@@ -928,6 +928,14 @@ func (t *vmRestoreTarget) generateRestoredVMSpec(snapshotVM *snapshotv1.VirtualM
 		} else if nv.MemoryDump != nil {
 			// don't restore memory dump volume in the new spec
 			continue
+		} else if nv.ContainerDisk != nil && nv.ContainerDisk.CopyOnWrite.PersistentVolumeClaim != nil {
+			for _, vr := range t.vmRestore.Status.Restores {
+				if vr.VolumeName != nv.Name {
+					continue
+				}
+
+				nv.ContainerDisk.CopyOnWrite.PersistentVolumeClaim.ClaimName = vr.PersistentVolumeClaimName
+			}
 		}
 		newVolumes = append(newVolumes, *nv)
 	}
